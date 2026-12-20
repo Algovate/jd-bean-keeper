@@ -1,14 +1,43 @@
 #!/usr/bin/env bash
 # One daily JD Bean Keeper run.
 # Keeps a single-instance lock, prepares an absolute-import boot file for
-# ego-browser's stdin-based Node runtime, and appends output to var/logs.
+# ego-browser's stdin-based Node runtime, and appends output to ~/.local/state/jd-bean-keeper/logs.
 set -u
 umask 077
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
-LOG_DIR="$ROOT/var/logs"
+STATE_DIR="$HOME/.local/state/jd-bean-keeper"
+LOG_DIR="$STATE_DIR/logs"
 LOG="$LOG_DIR/launchd.log"
-LOCK="$ROOT/var/.run.lock"
+LOCK="$STATE_DIR/.run.lock"
+
+case "${1:-}" in
+  -h|--help)
+    cat <<EOF
+jd-bean-keeper - 京东每日京豆与权益巡检
+
+用法:
+  jd-bean-keeper              运行一次
+  jd-bean-keeper --version    显示版本
+  jd-bean-keeper --help       显示帮助
+
+配置:  ~/.config/jd-bean-keeper/config.json
+       (或仓库根目录的 config.local.json)
+数据:  ~/.local/state/jd-bean-keeper/
+EOF
+    exit 0
+    ;;
+  -v|--version)
+    sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' "$ROOT/package.json" | head -n 1
+    exit 0
+    ;;
+  "")
+    ;;
+  *)
+    echo "unknown argument: $1 (try --help)" >&2
+    exit 2
+    ;;
+esac
 
 mkdir -p "$LOG_DIR"
 

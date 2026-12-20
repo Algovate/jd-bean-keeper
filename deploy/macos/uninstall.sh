@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Remove the LaunchAgent. Runtime data under var/ is left untouched.
+# Remove the LaunchAgent. Runtime data under ~/.local/state/jd-bean-keeper/ is left untouched.
 set -euo pipefail
 
 LABEL="dev.jdbeankeeper.daily"

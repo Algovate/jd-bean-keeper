@@ -30,8 +30,8 @@
 		<string>{{HOME}}/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
 	</dict>
 	<key>StandardOutPath</key>
-	<string>{{ROOT}}/var/logs/launchd.out.log</string>
+	<string>{{HOME}}/.local/state/jd-bean-keeper/logs/launchd.out.log</string>
 	<key>StandardErrorPath</key>
-	<string>{{ROOT}}/var/logs/launchd.err.log</string>
+	<string>{{HOME}}/.local/state/jd-bean-keeper/logs/launchd.err.log</string>
 </dict>
 </plist>

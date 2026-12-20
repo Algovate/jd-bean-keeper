@@ -2,7 +2,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-import { loadConfig } from './config.mjs';
+import { loadConfig, STATE_DIR } from './config.mjs';
 import { shanghaiParts, shanghaiDateOfMs } from './core/time.mjs';
 import { renderDigest } from './core/report.mjs';
 import { sendMacNotification } from './core/notify.mjs';
@@ -20,8 +20,8 @@ export async function runDaily({ rootDir }) {
   if (!rootDir) throw new Error('runDaily: rootDir is required');
   const config = await loadConfig(rootDir);
   const profileName = config.profileName;
-  const logDir = path.join(rootDir, 'var', 'logs');
-  const reportDir = path.join(rootDir, 'var', 'reports');
+  const logDir = path.join(STATE_DIR, 'logs');
+  const reportDir = path.join(STATE_DIR, 'reports');
   const stamp = shanghaiParts();
   const dateKey = `${stamp.year}-${stamp.month}-${stamp.day}`;
   const runTime = `${stamp.hour}${stamp.minute}${stamp.second}`;
@@ -336,7 +336,7 @@ try {
     log(`日报写入失败: ${e.message || e}`);
   }
 
-  // 一条简短的本机通知；完整详情在 var/reports/latest.md。
+  // 一条简短的本机通知；完整详情在 ~/.local/state/jd-bean-keeper/reports/latest.md。
   const notificationBits = [
     `京豆 ${summary.accountAfter ?? '-'}`,
     `任务 ${summary.tasks.filter((x) => x.completed).length}/${summary.tasks.length}`,

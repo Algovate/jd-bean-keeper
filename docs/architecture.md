@@ -10,8 +10,8 @@ bin/jd-bean-keeper
                                                    │
                ┌───────────────────────────────────┼───────────────────────────────────┐
                ▼                                   ▼                                   ▼
-       src/core/jd-api.mjs                 src/features/*                       var/reports: digest
-       page-context PSign wrapper          beans, coupons, price-protection,     var/logs: JSONL + text
+       src/core/jd-api.mjs                 src/features/*                       ~/.local/state/jd-bean-keeper/reports: digest
+       page-context PSign wrapper          beans, coupons, price-protection,     ~/.local/state/jd-bean-keeper/logs: JSONL + text
                                            order-summary                         macOS notification
 ```
 
@@ -50,17 +50,17 @@ bin/jd-bean-keeper
 
 ## Runtime data
 
-Everything personal is confined to `var/`:
+Everything personal is confined to `~/.local/state/jd-bean-keeper/`, outside the checkout:
 
 ```text
-var/logs/jd-daily-<date>-<time>.log   # detailed run log
-var/logs/launchd.log                  # launcher + all output
-var/logs/runs.jsonl                   # structured history
-var/reports/latest.md                 # latest digest
-var/reports/<date>.md                 # digest by day
+~/.local/state/jd-bean-keeper/logs/jd-daily-<date>-<time>.log   # detailed run log
+~/.local/state/jd-bean-keeper/logs/launchd.log                  # launcher + all output
+~/.local/state/jd-bean-keeper/logs/runs.jsonl                   # structured history
+~/.local/state/jd-bean-keeper/reports/latest.md                 # latest digest
+~/.local/state/jd-bean-keeper/reports/<date>.md                 # digest by day
 ```
 
-`var/`, `config.local.json`, legacy `logs/` and `reports/` are gitignored. Before opening an issue, redact order IDs, product names, balances and account details.
+`config.local.json`, legacy `logs/` and `reports/` are gitignored. The runtime state directory is outside the repository entirely. Before opening an issue, redact order IDs, product names, balances and account details.
 
 ## Why ego-browser instead of raw HTTP?
 

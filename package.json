@@ -4,6 +4,14 @@
   "description": "Low-risk daily JD Bean, coupon-expiry, order-todo and price-protection inspector powered by ego-browser.",
   "type": "module",
   "license": "MIT",
+  "homepage": "https://github.com/algovate/jd-bean-keeper#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/algovate/jd-bean-keeper.git"
+  },
+  "bugs": {
+    "url": "https://github.com/algovate/jd-bean-keeper/issues"
+  },
   "engines": {
     "node": ">=20"
   },

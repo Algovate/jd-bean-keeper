@@ -1,8 +1,19 @@
 # 豆常青 · jd-bean-keeper
 
+[![npm version](https://img.shields.io/npm/v/jd-bean-keeper?logo=npm&label=npm)](https://www.npmjs.com/package/jd-bean-keeper)
+[![CI](https://github.com/algovate/jd-bean-keeper/actions/workflows/ci.yml/badge.svg)](https://github.com/algovate/jd-bean-keeper/actions/workflows/ci.yml)
+[![GitHub](https://img.shields.io/badge/GitHub-algovate%2Fjd--bean--keeper-181717?logo=github)](https://github.com/algovate/jd-bean-keeper)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 > 京东账号的每日低风险巡检助手：京豆、优惠券到期、订单待办和价格保护巡检。
 
-`jd-bean-keeper` 通过 [ego-browser](https://github.com/citrolabs/ego-lite) 复用已登录的浏览器会话，不读取、不保存 Cookie。它只做自己账号下的低频、可撤销操作，不自动付款、不自动确认收货、不代写评价。
+```bash
+npm install -g jd-bean-keeper
+```
+
+`jd-bean-keeper` is published on npm as [`jd-bean-keeper`](https://www.npmjs.com/package/jd-bean-keeper). The package source is at [algovate/jd-bean-keeper](https://github.com/algovate/jd-bean-keeper).
+
+它通过 [ego lite](https://github.com/citrolabs/ego-lite) 提供的 `ego-browser` 复用已登录的浏览器会话，不读取、不保存 Cookie。它只做自己账号下的低频、可撤销操作，不自动付款、不自动确认收货、不代写评价。
 
 ## 功能
 
@@ -15,7 +26,7 @@
 | 优惠券 / 京豆到期 | 遍历优惠券分页、读取京豆逐日过期明细，生成 24 小时 / 3 天内到期提醒 |
 | 订单待办 | 从首页订单卡片读取待付款、待收货、待评价、退款/售后数量 |
 | 价格保护巡检（只读） | 检查最近三个月订单，列出页面仍显示可“申请价保”的商品；**不会提交申请** |
-| 日报与通知 | 写入 `var/reports/latest.md`，并通过 macOS 通知显示一行摘要 |
+| 日报与通知 | 写入 `~/.local/state/jd-bean-keeper/reports/latest.md`，并通过 macOS 通知显示一行摘要 |
 
 ### 明确不做的
 
@@ -33,10 +44,34 @@
 - 已安装并登录的 [ego lite](https://github.com/citrolabs/ego-lite)（它提供 `ego-browser` CLI）
 - 一个已登录京东的 ego 浏览器配置（例如从 Chrome 的已登录配置导入）
 
-### 安装与手动测试
+### 从 npm 安装
 
 ```bash
-git clone <你的仓库地址> jd-bean-keeper
+npm install -g jd-bean-keeper
+
+mkdir -p ~/.config/jd-bean-keeper
+cat > ~/.config/jd-bean-keeper/config.json <<'JSON'
+{
+  "profileName": "你的已登录京东的 ego 浏览器配置名",
+  "macosNotification": true
+}
+JSON
+
+jd-bean-keeper --version
+jd-bean-keeper
+```
+
+也可以用 `npx -y jd-bean-keeper` 运行同一命令。安装、查看命令：
+
+```bash
+npm view jd-bean-keeper
+npm install -g jd-bean-keeper@latest
+```
+
+### 从源码安装
+
+```bash
+git clone https://github.com/algovate/jd-bean-keeper.git
 cd jd-bean-keeper
 cp config/config.example.json config.local.json
 # 编辑 config.local.json，把 profileName 改成你的 ego 浏览器配置名
@@ -45,22 +80,30 @@ npm test
 ./bin/jd-bean-keeper
 ```
 
-首次运行前也可以在 ego 浏览器里手动打开京东确认登录状态。`config.local.json` 已被 `.gitignore` 忽略，不要提交。
+首次运行前也可以在 ego 浏览器里手动打开京东确认登录状态。
 
 成功后会生成：
 
 ```text
-var/logs/launchd.log              # 运行日志
-var/logs/runs.jsonl               # 结构化运行摘要（每行一个 JSON）
-var/reports/latest.md             # 最新中文日报
-var/reports/YYYY-MM-DD.md         # 当天日报
+~/.local/state/jd-bean-keeper/logs/launchd.log              # 运行日志
+~/.local/state/jd-bean-keeper/logs/runs.jsonl               # 结构化运行摘要（每行一个 JSON）
+~/.local/state/jd-bean-keeper/reports/latest.md             # 最新中文日报
+~/.local/state/jd-bean-keeper/reports/YYYY-MM-DD.md         # 当天日报
 ```
 
 ### macOS 每日定时
 
+如果从 npm 安装：
+
+```bash
+bash "$(npm root -g)/jd-bean-keeper/deploy/macos/install.sh"
+```
+
+如果从源码安装，等价命令是：
+
 ```bash
 ./deploy/macos/install.sh        # 安装并加载 LaunchAgent
-./deploy/macos/uninstall.sh      # 移除 LaunchAgent（保留 var/ 数据）
+./deploy/macos/uninstall.sh      # 移除 LaunchAgent（保留 ~/.local/state 数据）
 ```
 
 默认时间为每日 **09:07（Asia/Shanghai）**。修改时间可编辑 `deploy/macos/daily.plist.template` 里的 `StartCalendarInterval`，然后重新执行 `install.sh`。如果 Mac 当时在睡眠，launchd 会在下次唤醒时补跑（以系统行为为准）。
@@ -73,7 +116,10 @@ var/reports/YYYY-MM-DD.md         # 当天日报
 
 ## 配置
 
-`config.local.json`：
+配置读取顺序：
+
+1. 仓库根目录的 `config.local.json`（源码运行时）
+2. `~/.config/jd-bean-keeper/config.json`（npm 全局安装时用这个）
 
 ```json
 {
@@ -88,20 +134,23 @@ var/reports/YYYY-MM-DD.md         # 当天日报
 ego-browser nodejs -e 'console.log(await profiles())'
 ```
 
+不要把 Cookie、密码或验证码写入配置文件。
+
 ## 项目结构
 
 ```text
-bin/jd-bean-keeper          # 带单实例锁的启动器
+bin/jd-bean-keeper          # 带单实例锁的启动器、--help / --version
 src/cli.mjs                 # ego-browser 的模块入口
 src/run.mjs                 # 一次每日运行的编排
-src/config.mjs              # config.local.json 读取
+src/config.mjs              # 本地 / 用户级配置与状态目录
 src/core/                   # 京东请求签名、时间、日报渲染、通知
 src/features/               # 京豆、优惠券、价保、订单待办
 deploy/macos/               # LaunchAgent 模板、安装/卸载脚本
 scripts/                    # 启动 boot 文件与 plist 生成
 test/                       # 纯函数单元测试（node --test）
 docs/                       # 部署与架构说明
-var/                        # 运行时数据，已 gitignore
+
+~/.local/state/jd-bean-keeper/   # 运行时数据（不在仓库中）
 ```
 
 ## 设计原则
@@ -114,7 +163,7 @@ var/                        # 运行时数据，已 gitignore
 
 ## English
 
-**JD Bean Keeper** is a small, safety-first daily assistant for a personal JD.com account. It upgrades a logged-in ego-browser session, completes the official sign-center tasks, claims manual shopping rebates, and produces a daily digest of coupon/bean expiry, order to-dos and read-only price-protection candidates. It never auto-pays, auto-confirms receipt, fabricates reviews or bypasses verification.
+**JD Bean Keeper** (`jd-bean-keeper` on [npm](https://www.npmjs.com/package/jd-bean-keeper)) is a small, safety-first daily assistant for a personal JD.com account. It upgrades a logged-in ego-browser session, completes the official sign-center tasks, claims manual shopping rebates, and produces a daily digest of coupon/bean expiry, order to-dos and read-only price-protection candidates. It never auto-pays, auto-confirms receipt, fabricates reviews or bypasses verification.
 
 This is not an official JD.com project. JD may change its pages at any time, so selectors and APIs should be treated as best-effort and reviewed before use.
 

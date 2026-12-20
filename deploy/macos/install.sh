@@ -8,7 +8,7 @@ TEMPLATE="$ROOT/deploy/macos/daily.plist.template"
 DEST="$HOME/Library/LaunchAgents/$LABEL.plist"
 UID_NUM="$(id -u)"
 
-mkdir -p "$HOME/Library/LaunchAgents" "$ROOT/var/logs"
+mkdir -p "$HOME/Library/LaunchAgents" "$HOME/.local/state/jd-bean-keeper/logs"
 node "$ROOT/scripts/render-plist.mjs" "$ROOT" "$HOME" "$LABEL" "$TEMPLATE" "$DEST"
 plutil -lint "$DEST" >/dev/null
 
@@ -18,4 +18,4 @@ launchctl enable "gui/$UID_NUM/$LABEL"
 
 echo "Installed LaunchAgent: $LABEL"
 echo "Next run: daily at 09:07 local time (Asia/Shanghai)."
-echo "Digest: $ROOT/var/reports/latest.md"
+echo "Digest: $HOME/.local/state/jd-bean-keeper/reports/latest.md"

@@ -7,3 +7,4 @@
 - Read-only coupon-expiry, bean-expiry, order-todo and price-protection inspection.
 - Markdown daily digest and macOS notification.
 - macOS LaunchAgent installer, configurable browser profile, tests and docs.
+- Published to npm as `jd-bean-keeper` and hosted at `algovate/jd-bean-keeper`.
