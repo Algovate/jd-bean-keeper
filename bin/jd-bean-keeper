@@ -5,7 +5,16 @@
 set -u
 umask 077
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
+# npm installs a bin symlink (node_modules/.bin/jd-bean-keeper). Resolve it
+# before deriving ROOT; otherwise the global-installed CLI looks for src/ one
+# directory too high.
+SOURCE="${BASH_SOURCE[0]}"
+while [[ -L "$SOURCE" ]]; do
+  SOURCE_DIR="$(cd -P "$(dirname "$SOURCE")" && pwd)"
+  SOURCE="$(readlink "$SOURCE")"
+  if [[ "$SOURCE" != /* ]]; then SOURCE="$SOURCE_DIR/$SOURCE"; fi
+done
+ROOT="$(cd -P "$(dirname "$SOURCE")/.." && pwd)"
 STATE_DIR="$HOME/.local/state/jd-bean-keeper"
 LOG_DIR="$STATE_DIR/logs"
 LOG="$LOG_DIR/launchd.log"

@@ -1,6 +1,6 @@
 {
   "name": "jd-bean-keeper",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Low-risk daily JD Bean, coupon-expiry, order-todo and price-protection inspector powered by ego-browser.",
   "type": "module",
   "license": "MIT",

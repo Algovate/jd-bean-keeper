@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1 - 2026-12-20
+
+- Fix global npm install path resolution when invoked through npm's `.bin` symlink.
+
 ## 0.1.0 - 2026-12-20
 
 - Initial publishable layout.
