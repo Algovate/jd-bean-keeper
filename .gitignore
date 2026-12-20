@@ -1,0 +1,11 @@
+# Local, private runtime data (logs include account/order details)
+var/
+config.local.json
+
+# Legacy layout, kept ignored during upgrades
+logs/
+reports/
+
+node_modules/
+.DS_Store
+*.log

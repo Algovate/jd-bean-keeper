@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+# One daily JD Bean Keeper run.
+# Keeps a single-instance lock, prepares an absolute-import boot file for
+# ego-browser's stdin-based Node runtime, and appends output to var/logs.
+set -u
+umask 077
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
+LOG_DIR="$ROOT/var/logs"
+LOG="$LOG_DIR/launchd.log"
+LOCK="$ROOT/var/.run.lock"
+
+mkdir -p "$LOG_DIR"
+
+if [[ -d "$LOCK" ]]; then
+  oldpid="$(cat "$LOCK/pid" 2>/dev/null || true)"
+  if [[ -n "$oldpid" ]] && kill -0 "$oldpid" 2>/dev/null; then
+    echo "[$(date '+%F %T')] skip: run already in progress (pid $oldpid)" >> "$LOG"
+    exit 0
+  fi
+  rm -f "$LOCK/pid" 2>/dev/null || true
+  rmdir "$LOCK" 2>/dev/null || true
+fi
+
+if ! mkdir "$LOCK" 2>/dev/null; then
+  echo "[$(date '+%F %T')] skip: could not acquire lock" >> "$LOG"
+  exit 0
+fi
+printf '%s\n' "$$" > "$LOCK/pid"
+
+BOOT=""
+cleanup() {
+  rm -f "$LOCK/pid" 2>/dev/null || true
+  rmdir "$LOCK" 2>/dev/null || true
+  if [[ -n "$BOOT" ]]; then rm -f "$BOOT" 2>/dev/null || true; fi
+}
+trap cleanup EXIT
+
+EGO="${EGO_BROWSER_BIN:-}"
+if [[ -z "$EGO" ]]; then EGO="$(command -v ego-browser 2>/dev/null || true)"; fi
+if [[ -z "$EGO" && -x "$HOME/.local/bin/ego-browser" ]]; then EGO="$HOME/.local/bin/ego-browser"; fi
+if [[ ! -x "$EGO" ]]; then
+  echo "[$(date '+%F %T')] ego-browser not found. Install ego lite first." >> "$LOG"
+  exit 127
+fi
+
+echo "[$(date '+%F %T')] starting jd-bean-keeper run" >> "$LOG"
+
+# The CLI needs the ego lite app. Start it hidden if this is, for example, the
+# first run after a reboot. No-op when it is already running.
+if [[ "$(uname -s)" == "Darwin" ]] && command -v pgrep >/dev/null 2>&1; then
+  if ! pgrep -f "/Applications/ego lite.app/Contents/MacOS/ego lite" >/dev/null 2>&1; then
+    echo "[$(date '+%F %T')] ego lite is not running; launching it hidden" >> "$LOG"
+    /usr/bin/open -gja "ego lite" >/dev/null 2>&1 || true
+    sleep 5
+  fi
+fi
+
+BOOT="$(mktemp "${TMPDIR:-/tmp}/jd-bean-keeper.XXXXXX.mjs")" || exit 1
+if command -v node >/dev/null 2>&1; then
+  node "$ROOT/scripts/make-bootstrap.mjs" "$ROOT/src/cli.mjs" "$BOOT" || exit 1
+elif command -v python3 >/dev/null 2>&1; then
+  python3 - "$ROOT/src/cli.mjs" "$BOOT" <<'PY' || exit 1
+import json, pathlib, sys
+src = pathlib.Path(sys.argv[1]).resolve().as_uri()
+pathlib.Path(sys.argv[2]).write_text(f"await import({json.dumps(src)});\n", encoding="utf-8")
+PY
+else
+  echo "[$(date '+%F %T')] neither node nor python3 found to create the launcher" >> "$LOG"
+  exit 127
+fi
+
+"$EGO" nodejs < "$BOOT" >> "$LOG" 2>&1
+rc=$?
+echo "[$(date '+%F %T')] finished jd-bean-keeper run with exit code $rc" >> "$LOG"
+exit "$rc"

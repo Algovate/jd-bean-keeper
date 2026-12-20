@@ -1,0 +1,37 @@
+{
+  "name": "jd-bean-keeper",
+  "version": "0.1.0",
+  "description": "Low-risk daily JD Bean, coupon-expiry, order-todo and price-protection inspector powered by ego-browser.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "jd-bean-keeper": "bin/jd-bean-keeper"
+  },
+  "files": [
+    "bin",
+    "config",
+    "deploy",
+    "docs",
+    "scripts",
+    "src",
+    "CHANGELOG.md",
+    "CONTRIBUTING.md",
+    "LICENSE",
+    "README.md",
+    "SECURITY.md"
+  ],
+  "scripts": {
+    "start": "bin/jd-bean-keeper",
+    "test": "node --test"
+  },
+  "keywords": [
+    "jd",
+    "jingdong",
+    "jingbean",
+    "automation",
+    "ego-browser"
+  ]
+}
