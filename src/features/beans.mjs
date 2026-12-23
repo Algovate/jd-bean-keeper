@@ -16,6 +16,19 @@ function chooseTaskItem(t) {
 
 async function browseInVisitor(visitorPage, page, url, { waitMs = 6500, log = () => {} } = {}) {
   const started = Date.now();
+  let host = '';
+  try { host = new URL(url).hostname; } catch (_) {}
+
+  // item.jd.com pages can trigger Chrome's "local network access" prompt on a
+  // fresh browser profile. The sign-center validation is time-based, so for
+  // those product pages we can validate after the required browse time without
+  // opening them and avoid blocking the whole run on a permission dialog.
+  if (host === 'item.jd.com') {
+    await page.waitForTimeout(waitMs);
+    log('  timed validation without opening item.jd.com (avoids local-network prompt)');
+    return;
+  }
+
   try {
     await visitorPage.goto(url, { waitUntil: 'domcontentloaded', timeout: 20000 });
   } catch (e) {

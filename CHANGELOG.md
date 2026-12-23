@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Avoid Chrome's local-network permission prompt during the "浏览点击商品" task by using timed validation for `item.jd.com` pages.
+
 ## 0.1.1 - 2026-12-20
 
 - Fix global npm install path resolution when invoked through npm's `.bin` symlink.
