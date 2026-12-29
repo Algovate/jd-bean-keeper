@@ -190,7 +190,18 @@ try {
       await page.waitForTimeout(700 + Math.floor(Math.random() * 700));
       taskData = await homeApi(page, 'pc_interact_queryInteractiveInfo', { source: 'myjd' });
       const updated = (taskData.assignmentDetailList || []).find((x) => x.encryptAssignmentId === id);
-      if (!updated) throw new Error(`任务 ${t.assignmentName} 在刷新后消失`);
+      if (!updated) {
+        // Some seasonal tasks (e.g. 浏览年度账单) disappear from the list
+        // right after their final validation succeeds. Treat that as
+        // completed instead of aborting the rest of the daily run.
+        const nextCount = (Number(t.completionCnt) || 0) + 1;
+        if (rewards.length > 0 || nextCount >= limit) {
+          log(`  ${t.assignmentName}: disappeared after validation, treating as completed`);
+          t = { ...t, completionCnt: nextCount, completionFlag: true };
+          break;
+        }
+        throw new Error(`任务 ${t.assignmentName} 在刷新后消失`);
+      }
       t = updated;
     }
 
