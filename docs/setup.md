@@ -86,7 +86,7 @@ Check it:
 launchctl print gui/$(id -u)/dev.jdbeankeeper.daily
 ```
 
-The LaunchAgent label is `dev.jdbeankeeper.daily`, installed at `~/Library/LaunchAgents/dev.jdbeankeeper.daily.plist`. It runs daily at 09:07 local time.
+The LaunchAgent label is `dev.jdbeankeeper.daily`, installed at `~/Library/LaunchAgents/dev.jdbeankeeper.daily.plist`. It runs daily at 07:30 local time.
 
 To test a scheduled run immediately:
 

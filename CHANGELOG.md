@@ -4,6 +4,7 @@
 
 - Avoid Chrome's local-network permission prompt during the "浏览点击商品" task by using timed validation for `item.jd.com` pages.
 - Handle tasks such as "浏览年度账单" that disappear from the list after successful validation.
+- Move the default daily schedule to 07:30 Asia/Shanghai.
 
 ## 0.1.1 - 2026-12-20
 

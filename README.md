@@ -106,7 +106,7 @@ bash "$(npm root -g)/jd-bean-keeper/deploy/macos/install.sh"
 ./deploy/macos/uninstall.sh      # 移除 LaunchAgent（保留 ~/.local/state 数据）
 ```
 
-默认时间为每日 **09:07（Asia/Shanghai）**。修改时间可编辑 `deploy/macos/daily.plist.template` 里的 `StartCalendarInterval`，然后重新执行 `install.sh`。如果 Mac 当时在睡眠，launchd 会在下次唤醒时补跑（以系统行为为准）。
+默认时间为每日 **07:30（Asia/Shanghai）**。修改时间可编辑 `deploy/macos/daily.plist.template` 里的 `StartCalendarInterval`，然后重新执行 `install.sh`。如果 Mac 当时在睡眠，launchd 会在下次唤醒时补跑（以系统行为为准）。
 
 更多说明：
 

@@ -17,5 +17,5 @@ launchctl bootstrap "gui/$UID_NUM" "$DEST"
 launchctl enable "gui/$UID_NUM/$LABEL"
 
 echo "Installed LaunchAgent: $LABEL"
-echo "Next run: daily at 09:07 local time (Asia/Shanghai)."
+echo "Next run: daily at 07:30 local time (Asia/Shanghai)."
 echo "Digest: $HOME/.local/state/jd-bean-keeper/reports/latest.md"
